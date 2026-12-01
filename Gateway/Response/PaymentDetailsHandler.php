@@ -69,19 +69,32 @@ class PaymentDetailsHandler implements HandlerInterface
                             ->setPayment($payment)
                             ->setOrder($order)
                             ->setTransactionId($response['charge']->id)
-                            ->setAdditionalInformation([Transaction::RAW_DETAILS => (array) $payment])
+                            ->setAdditionalInformation([
+                                Transaction::RAW_DETAILS => $this->_helper->getChargeTransactionDetails($response['charge'], null),
+                            ])
                             ->setFailSafe(true)
                             ->build(Transaction::TYPE_PAYMENT);
-        $payment->addTransactionCommentsToOrder(
-            $transaction,
-            $payment->prependMessage(
-                __(
-                    'Processing amount of %1 via Omise Gateway.',
-                    $order->getBaseCurrency()->formatTxt($order->getTotalDue())
+        /**
+         * The following condition is used to avoid duplicate transaction comments for CC methods.
+         *
+         * For CC methods:
+         * - Authorize request response: capturable = 1 and capture = 0, so a comment will be added to the order.
+         * - Capture request response: capturable and capture are empty, so no comment will be added to the order.
+         *
+         * For APM methods:
+         * - The response will have capturable = empty and capture = 1, so a comment will be added to the order.
+        */
+        if ($response['charge']->capturable || $response['charge']->capture) {
+            $payment->addTransactionCommentsToOrder(
+                $transaction,
+                $payment->prependMessage(
+                    __(
+                        'Processing amount of %1 via Omise Gateway.',
+                        $order->getBaseCurrency()->formatTxt($order->getTotalDue())
+                    )
                 )
-            )
-        );
-        
+            );
+        }
         if ($paymentType === 'bill_payment_tesco_lotus') {
             $barcode = $this->downloadPaymentFile($response['charge']->source['references']['barcode']);
             $payment->setAdditionalInformation('barcode', $barcode);
