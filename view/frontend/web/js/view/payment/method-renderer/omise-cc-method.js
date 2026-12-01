@@ -102,23 +102,22 @@ define(
             },
 
             openOmiseJs: function () {
-                const self = this
                 ko.bindingHandlers.omiseCardForm = {
-                    init: function (element) {
-                        self.cardFormElement = element
+                    init: (element) => {
+                        this.cardFormElement = element
                     },
-                    update: function (element, valueAccessor) {
-                        self.cardFormSelected = !!ko.unwrap(valueAccessor())
-                        if (self.cardFormSelected) {
-                            self.initializeOmiseCardForm(element)
-                        } else if (self.cardFormInitialized && window.OmiseCard) {
-                            if (self.cardFormRetryTimer) {
-                                window.clearTimeout(self.cardFormRetryTimer)
-                                self.cardFormRetryTimer = null
+                    update: (element, valueAccessor) => {
+                        this.cardFormSelected = !!ko.unwrap(valueAccessor())
+                        if (this.cardFormSelected) {
+                            this.initializeOmiseCardForm(element)
+                        } else if (this.cardFormInitialized && window.OmiseCard) {
+                            if (this.cardFormRetryTimer) {
+                                window.clearTimeout(this.cardFormRetryTimer)
+                                this.cardFormRetryTimer = null
                             }
                             window.OmiseCard.destroy()
-                            self.cardFormInitialized = false
-                            self.cardFormAutoRetryAttempted = false
+                            this.cardFormInitialized = false
+                            this.cardFormAutoRetryAttempted = false
                         }
                     }
                 }
@@ -133,10 +132,6 @@ define(
                     if (!this.cardFormWaitingForScript) {
                         const script = document.querySelector('script[src*="omise.js"]')
                         if (script) {
-                            console.warn('[Omise CC] OmiseCard is not ready; waiting for script load', {
-                                scriptSrc: script.src,
-                                scriptReadyState: script.readyState || 'not exposed'
-                            });
                             this.cardFormWaitingForScript = true
                             script.addEventListener('load', () => {
                                 this.cardFormWaitingForScript = false
@@ -144,7 +139,6 @@ define(
                             }, { once: true })
                             script.addEventListener('error', (event) => {
                                 this.cardFormWaitingForScript = false
-                                console.error('[Omise CC] Omise script failed to load', event)
                             }, { once: true })
                         } else {
                             console.error('[Omise CC] OmiseCard is unavailable and no omise.js script element was found')
@@ -179,14 +173,13 @@ define(
             },
 
             reopenOmiseCardForm: function (element, reason) {
-                if (!element || !element.isConnected || !this.cardFormSelected || !window.OmiseCard) {
+                if (!element?.isConnected || !this.cardFormSelected || !window.OmiseCard) {
                     return
                 }
                 if (element.querySelector('iframe')) {
                     return
                 }
 
-                console.warn('[Omise CC] Reopening Omise form', { reason })
                 window.OmiseCard.destroy()
                 this.cardFormInitialized = false
                 try {
@@ -285,7 +278,10 @@ define(
                 }
                 const failHandler = self.buildFailHandler(this, 300)
                 self.getPlaceOrderDeferredObject()
-                    .fail(failHandler)
+                    .fail((response) => {
+                        self.orderRequestSent = false
+                        failHandler(response)
+                    })
                     .done((order_id) => {
                         let serviceUrl = self.getMagentoReturnUrl(order_id)
                         storage.get(serviceUrl, false)
