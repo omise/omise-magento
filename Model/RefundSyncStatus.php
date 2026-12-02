@@ -35,7 +35,7 @@ class RefundSyncStatus
 
         $order->setState(Order::STATE_PROCESSING);
         $order->setStatus($order->getConfig()->getStateDefaultStatus(Order::STATE_PROCESSING));
-
+        $this->creditMemoService->create($order, $charge['refunded_amount']);
         $order->addStatusHistoryComment(
             __(
                 'Opn Payments: Payment refunded.<br/>An amount of %1 %2 has been refunded (manual sync).',

@@ -54,7 +54,7 @@ class WebhookRefundObserver extends WebhookObserver
         // Todo: Bring back the credit memo creation logic if we find way to restock the quantity
 
         $refundContextText = $this->charge->isFullyRefunded() ? 'fully' : 'partially';
-
+        $this->creditMemoService->create($this->orderData, $this->charge->getRefundedAmount());
         $this->orderData->addStatusHistoryComment(
             __(
                 "Omise: Payment refunded.<br/>An amount %1 %2 has been {$refundContextText} refunded.",

@@ -120,8 +120,13 @@ class SyncStatus
 
         // Payment will be already processed for the following states
         $orderStates = [Order::STATE_COMPLETE, Order::STATE_CLOSED, Order::STATE_PROCESSING];
+        
+        $isCreditCardProcessingWithBalanceDue =
+            $order->getPayment()->getMethod() === Config::CODE
+            && $order->getState() === Order::STATE_PROCESSING
+            && $order->getTotalDue() > 0;
 
-        if (!in_array($order->getState(), $orderStates)) {
+        if (!in_array($order->getState(), $orderStates) || $isCreditCardProcessingWithBalanceDue) {
             if ($order->getState() === Order::STATE_CANCELED) {
                 $this->reverseCancelledItems($order);
             }
