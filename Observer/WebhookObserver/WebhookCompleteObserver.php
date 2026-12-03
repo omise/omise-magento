@@ -43,7 +43,7 @@ class WebhookCompleteObserver extends WebhookObserver
         }
 
         $isPaymentPending = $this->orderData->getState() === MagentoOrder::STATE_PENDING_PAYMENT;
-        $isOrderProcessing = $this->orderData->getState() === MagentoOrder::STATE_PROCESSING;
+        $isOrderProcessing = $this->orderData->getState() === MagentoOrder::STATE_PROCESSING && $this->orderData->getTotalDue() > 0;
 
         if ($this->orderData->isPaymentReview() || $isPaymentPending || $isOrderProcessing) {
             if ($this->charge->isFailed()) {

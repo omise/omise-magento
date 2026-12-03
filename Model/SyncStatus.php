@@ -115,6 +115,14 @@ class SyncStatus
         $orderStateNotClosed = $order->getState() != Order::STATE_CLOSED;
 
         if ($this->refundSyncStatus->shouldRefund($charge) && $orderStateNotClosed) {
+            //order has no invoice in that case we need to create the invoice first and mark as paid before creating the credit memo for refund
+            if (!$order->hasInvoices()) {
+                $order->setState(Order::STATE_PROCESSING);
+                $order->setStatus($order->getConfig()->getStateDefaultStatus(Order::STATE_PROCESSING));
+                $this->helper->createInvoiceAndMarkAsPaid($order, $charge['id']);
+                $this->emailHelper->sendInvoiceAndConfirmationEmails($order);
+            }
+
             return $this->refundSyncStatus->refund($order, $charge);
         }
 
