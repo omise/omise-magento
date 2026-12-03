@@ -228,11 +228,9 @@ class OmiseHelper extends AbstractHelper
      */
     protected $omiseCheckoutSession;
 
-    /** 
-     * @var CardBrandIcon 
-    */
+    /** @var CardBrandIcon */
     private $cardBrandIcon;
-    
+
     /**
      * @param Header $header
      * @param Config $config
