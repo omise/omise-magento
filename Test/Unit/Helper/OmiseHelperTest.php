@@ -534,6 +534,47 @@ class OmiseHelperTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
+     * @covers \Omise\Payment\Helper\OmiseHelper::normalizeCardBrands
+     */
+    public function testNormalizeCardBrandsMatchesLabelsAndValuesAndRemovesUnsupportedDuplicates(): void
+    {
+        $this->assertSame(
+            ['visa', 'mastercard', 'amex', 'diners'],
+            $this->model->normalizeCardBrands([
+                'Visa',
+                'VISA',
+                'Master Card',
+                'American-Express',
+                'Diners Club',
+                'unsupported brand',
+                123,
+                null,
+            ])
+        );
+    }
+
+    /**
+     * @covers \Omise\Payment\Helper\OmiseHelper::convertTescoSVGCodeToHTML
+     */
+    public function testConvertTescoSVGCodeToHTMLConvertsRectanglesAndIgnoresSurroundingSvgMarkup(): void
+    {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg"><title>ignore</title>'
+            . '<rect x="0" y="0" width="1" height="1" />'
+            . '<g><rect x="10" y="0" width="20" height="50" />'
+            . '<rect x="35" y="0" width="15" height="50" /></g>'
+            . '<metadata>ignore</metadata></svg>';
+
+        $html = $this->model->convertTescoSVGCodeToHTML($svg);
+
+        $this->assertStringContainsString('width:20', $html);
+        $this->assertStringContainsString('margin-left:10px', $html);
+        $this->assertStringContainsString('width:15', $html);
+        $this->assertStringContainsString('margin-left:5px', $html);
+        $this->assertStringContainsString('clear:both', $html);
+        $this->assertStringNotContainsString('metadata', $html);
+    }
+
+    /**
      * @return array
      */
     private function createOrderWithPayment(string $methodCode, array $additionalInformation): array
