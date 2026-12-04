@@ -535,6 +535,9 @@ class OmiseHelperTest extends \PHPUnit\Framework\TestCase
 
     /**
      * @covers \Omise\Payment\Helper\OmiseHelper::normalizeCardBrands
+     * @covers \Omise\Payment\Helper\OmiseHelper::normalizeCardBrand
+     * @covers \Omise\Payment\Helper\OmiseHelper::__construct
+     * @covers \Omise\Payment\Model\Source\CardBrandIcon::toOptionArray
      */
     public function testNormalizeCardBrandsMatchesLabelsAndValuesAndRemovesUnsupportedDuplicates(): void
     {
@@ -555,6 +558,7 @@ class OmiseHelperTest extends \PHPUnit\Framework\TestCase
 
     /**
      * @covers \Omise\Payment\Helper\OmiseHelper::convertTescoSVGCodeToHTML
+     * @covers \Omise\Payment\Helper\OmiseHelper::__construct
      */
     public function testConvertTescoSVGCodeToHTMLConvertsRectanglesAndIgnoresSurroundingSvgMarkup(): void
     {
