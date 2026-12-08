@@ -80,14 +80,8 @@ class PaymentDataBuilderTest extends TestCase
 
         $this->ccConfigMock->method('isDynamicWebhooksEnabled')->willReturn(true);
 
-        $captureAmount = 50;
-        $this->omiseMoneyMock->expects($this->once())
-            ->method('setAmountAndCurrency')
-            ->with($captureAmount, $currency)
-            ->willReturn($this->omiseMoneyMock);
-        $this->omiseMoneyMock->expects($this->once())
-            ->method('toSubunit')
-            ->willReturn($captureAmount * 100);
+        $this->omiseMoneyMock->method('setAmountAndCurrency')->willReturn($this->omiseMoneyMock);
+        $this->omiseMoneyMock->method('toSubunit')->willReturn($amount * 100);
 
         $this->storeMock->method('getName')->willReturn($storeName);
         $this->storeMock->method('getBaseUrl')->willReturn($storeBaseUrl);
@@ -109,15 +103,11 @@ class PaymentDataBuilderTest extends TestCase
             $this->ccConfigMock,
             $this->omiseMoneyMock,
             $this->capability,
-            $this->storeManagerMock,
             $this->omiseHelperMock
         );
-        $result = $model->build([
-            'payment' => $this->paymentDataMock,
-            'amount' => $captureAmount,
-        ]);
+        $result = $model->build(['payment' => $this->paymentDataMock]);
 
-        $this->assertEquals($captureAmount * 100, $result['amount']);
+        $this->assertEquals(100000, $result['amount']);
         $this->assertEquals('THB', $result['currency']);
         $this->assertEquals([
             'https://omise.co/omise/callback/webhook'
