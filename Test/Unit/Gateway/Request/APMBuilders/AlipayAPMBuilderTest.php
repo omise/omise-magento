@@ -35,9 +35,7 @@ class AlipayAPMBuilderTest extends APMBuilderTest
             $this->config,
             $this->capability,
             new OmiseMoney(),
-            $this->omiseHelper,
-            $this->requestHelper,
-            $this->deploymentConfig
+            $this->requestHelper
         );
 
         return $this->builder->build(['payment' => new PaymentDataObject(

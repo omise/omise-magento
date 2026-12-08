@@ -41,9 +41,7 @@ class AtomeAPMBuilderTest extends APMBuilderTest
             $this->config,
             $this->capability,
             new OmiseMoney(),
-            $this->omiseHelper,
-            $this->requestHelper,
-            $this->deploymentConfig
+            $this->requestHelper
         );
 
         $result = $this->builder->build(['payment' => new PaymentDataObject(
@@ -75,9 +73,7 @@ class AtomeAPMBuilderTest extends APMBuilderTest
             $this->config,
             $this->capability,
             new OmiseMoney(),
-            $this->omiseHelper,
-            $this->requestHelper,
-            $this->deploymentConfig
+            $this->requestHelper
         );
 
         $result = $this->builder->build(['payment' => new PaymentDataObject(
@@ -110,9 +106,7 @@ class AtomeAPMBuilderTest extends APMBuilderTest
             $this->config,
             $this->capability,
             new OmiseMoney(),
-            $this->omiseHelper,
-            $this->requestHelper,
-            $this->deploymentConfig
+            $this->requestHelper
         );
 
         $result = $this->builder->build(['payment' => new PaymentDataObject(
