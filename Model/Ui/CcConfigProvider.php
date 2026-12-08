@@ -58,7 +58,9 @@ class CcConfigProvider implements ConfigProviderInterface
         $customDesign = $this->omiseCcConfig->getCardThemeConfig();
         $selectedTheme = $this->omiseCcConfig->getCardTheme();
         $configuredCardIcons = $this->omiseCcConfig->getSupportedCardIcons();
-        $apiCardIcons = $this->omiseHelper->normalizeCardBrands($this->capability->getCardBrands());
+        $apiCardIcons = $this->omiseHelper->normalizeCardBrands(
+            $this->capability->getCardBrands() ?? []
+        );
         $supportedCardIcons = array_values(array_intersect($configuredCardIcons, $apiCardIcons));
         return [
             'payment' => [
