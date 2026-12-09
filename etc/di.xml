@@ -1573,11 +1573,16 @@
     </virtualType>
 
     <!-- OmiseCapture Command: Request -->
+    <virtualType name="OmiseManualCaptureCardBuilder" type="Omise\Payment\Gateway\Request\CreditCardBuilder">
+        <arguments>
+            <argument name="manualCapture" xsi:type="boolean">true</argument>
+        </arguments>
+    </virtualType>
     <virtualType name="OmiseCaptureRequest" type="Magento\Payment\Gateway\Request\BuilderComposite">
         <arguments>
             <argument name="builders" xsi:type="array">
                 <item name="payment" xsi:type="string">Omise\Payment\Gateway\Request\PaymentDataBuilder</item>
-                <item name="creditcard" xsi:type="string">Omise\Payment\Gateway\Request\CreditCardBuilder</item>
+                <item name="creditcard" xsi:type="string">OmiseManualCaptureCardBuilder</item>
                 <item name="capture" xsi:type="string">Omise\Payment\Gateway\Request\CreditCardAuthorizeCaptureBuilder</item>
             </argument>
         </arguments>

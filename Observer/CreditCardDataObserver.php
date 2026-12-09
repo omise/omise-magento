@@ -2,9 +2,9 @@
 namespace Omise\Payment\Observer;
 
 use Magento\Framework\Event\Observer;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Payment\Observer\AbstractDataAssignObserver;
 use Magento\Quote\Api\Data\PaymentInterface;
-use Magento\Payment\Model\InfoInterface;
 use Omise\Payment\Model\Customer;
 
 class CreditCardDataObserver extends AbstractDataAssignObserver
@@ -17,17 +17,6 @@ class CreditCardDataObserver extends AbstractDataAssignObserver
     const REMEMBER_CARD = 'omise_save_card';
     const CUSTOMER      = 'customer';
     const CHARGE_ID     = 'charge_id';
-
-    /**
-     * @var array
-     */
-    protected $additionalInformationList = [
-        self::TOKEN,
-        self::CARD,
-        self::REMEMBER_CARD,
-        self::CUSTOMER,
-        self::CHARGE_ID
-    ];
 
     /**
      * @var Omise\Payment\Model\Customer
@@ -54,62 +43,48 @@ class CreditCardDataObserver extends AbstractDataAssignObserver
         $dataObject     = $this->readDataArgument($observer);
         $additionalData = $dataObject->getData(PaymentInterface::KEY_ADDITIONAL_DATA);
 
-        if (! is_array($additionalData)) {
-            return;
+        $selection = $this->getCardSelection(is_array($additionalData) ? $additionalData : []);
+
+        // Replace the previous checkout selection when Magento reuses a quote payment.
+        $payment = $this->readPaymentModelArgument($observer);
+        foreach ([self::TOKEN, self::CARD, self::CUSTOMER, self::REMEMBER_CARD, self::CHARGE_ID] as $key) {
+            $payment->unsAdditionalInformation($key);
         }
-
-        $this->maybeUseExistingCard($additionalData);
-        $this->maybeSaveCustomerCard($additionalData);
-        $this->setPaymentAdditionalInformation($this->readPaymentModelArgument($observer), $additionalData);
-    }
-
-    /**
-     * Deciding whether the 'omise_card' is presented or not.
-     *
-     * @param  array &$additionalData
-     *
-     * @return void
-     */
-    protected function maybeUseExistingCard(array &$additionalData)
-    {
-        if (! empty($additionalData[self::CARD])) {
-            $additionalData[self::CUSTOMER] = $this->customer->getId();
+        foreach ($selection as $key => $value) {
+            $payment->setAdditionalInformation($key, $value);
         }
     }
 
-    /**
-     * Deciding whether the card-token needed to be saved or not.
-     *
-     * @param  array &$additionalData
-     *
-     * @return void
-     */
-    protected function maybeSaveCustomerCard(array &$additionalData)
+    private function getCardSelection(array $data)
     {
-        if (! empty($additionalData[self::REMEMBER_CARD])) {
-            $customer = $this->customer->addCard($additionalData[self::TOKEN]);
-            $card     = $customer->getLatestCard();
+        $card = $data[self::CARD] ?? null;
+        $token = $data[self::TOKEN] ?? null;
+        $remember = !empty($data[self::REMEMBER_CARD]);
 
-            $additionalData[self::CUSTOMER] = $customer->getId();
-            $additionalData[self::CARD]     = $card['id'];
-        }
-    }
-
-    /**
-     * @param  \Magento\Payment\Model\InfoInterface $paymentInfo
-     * @param  array                                $additionalData
-     *
-     * @return void
-     */
-    protected function setPaymentAdditionalInformation(InfoInterface $paymentInfo, array $additionalData)
-    {
-        foreach ($this->additionalInformationList as $additionalInformationKey) {
-            if (isset($additionalData[$additionalInformationKey])) {
-                $paymentInfo->setAdditionalInformation(
-                    $additionalInformationKey,
-                    $additionalData[$additionalInformationKey]
-                );
+        if (!$remember && empty($card)) {
+            if (!is_string($token) || trim($token) === '') {
+                throw new LocalizedException(__('Please enter a card to complete the payment.'));
             }
+            return [self::TOKEN => $token];
         }
+
+        if (!$this->customer->isLoggedIn()) {
+            throw new LocalizedException(__('Please sign in to use a saved card.'));
+        }
+
+        $customer = $this->customer;
+        if ($remember) {
+            if (!is_string($token) || trim($token) === '') {
+                throw new LocalizedException(__('Please enter a card to save it.'));
+            }
+            $customer = $customer->addCard($token);
+            $card = $customer->getLatestCard()['id'] ?? null;
+        }
+
+        $customerId = $customer->getId();
+        if (!$customerId || !is_string($card) || trim($card) === '') {
+            throw new LocalizedException(__('Please select a saved card or enter a new card.'));
+        }
+        return [self::CUSTOMER => $customerId, self::CARD => $card, self::REMEMBER_CARD => $remember];
     }
 }
