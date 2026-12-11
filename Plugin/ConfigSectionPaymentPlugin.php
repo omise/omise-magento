@@ -99,7 +99,6 @@ class ConfigSectionPaymentPlugin
                 try {
                     // Fetching capability to check the supplied keys validity
                     $this->capability = OmiseCapability::retrieve($keys['public_key'], $keys['secret_key']);
-
                     /** when using test mode is will fetch all available payment methods
                      *  that omise is supported
                      * */
