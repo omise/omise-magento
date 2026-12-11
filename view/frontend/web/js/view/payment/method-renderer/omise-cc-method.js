@@ -32,6 +32,7 @@ define(
             redirectAfterPlaceOrder: true,
             isPlaceOrderActionAllowed: ko.observable(quote.billingAddress() != null),
             orderRequestSent: false,
+            orderPlaced: false,
             cardFormElement: null,
             cardFormInitialized: false,
             cardFormWaitingForScript: false,
@@ -275,6 +276,10 @@ define(
 
             createOrder: function (self, payload) {
                 if (self.orderRequestSent) {
+                    if (self.orderPlaced) {
+                        self.omiseCardError($.mage.__('Your order was placed. Please check your order history before trying again.'))
+                        self.stopPerformingPlaceOrderAction()
+                    }
                     return
                 }
                 self.orderRequestSent = true;
@@ -287,6 +292,7 @@ define(
                 self.getPlaceOrderDeferredObject()
                     .fail(failHandler)
                     .done((order_id) => {
+                        self.orderPlaced = true
                         let serviceUrl = self.getMagentoReturnUrl(order_id)
                         storage.get(serviceUrl, false)
                             .fail(failHandler)
