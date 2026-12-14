@@ -1,0 +1,37 @@
+
+title = "Omise Magento Security Rules"
+
+[extend]
+useDefault = true
+
+# Detect Omise staging URLs
+[[rules]]
+id = "omise-staging-urls"
+description = "Detect Omise staging endpoints"
+regex = '''(?i)https?://(?:cdn|api|vault|checkout-page)\.staging-omise\.co'''
+keywords = [
+    "staging-omise.co"
+]
+tags = ["omise", "staging", "url"]
+
+# Detect common development URLs
+[[rules]]
+id = "development-urls"
+description = "Detect development and localhost URLs"
+regex = '''(?i)https?://(?:localhost|127\.0\.0\.1)(?::[0-9]+)?'''
+keywords = [
+    "localhost",
+    "127.0.0.1"
+]
+tags = ["development", "url"]
+
+
+# Exclude generated PHPUnit coverage reports
+[[allowlists]]
+description = "Ignore generated PHPUnit coverage reports"
+paths = [
+    '''^coverage/''',
+    '''^coverage-html/''',
+    '''^coverage-report/'''
+]
+
