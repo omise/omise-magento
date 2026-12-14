@@ -24,3 +24,14 @@ keywords = [
     "127.0.0.1"
 ]
 tags = ["development", "url"]
+
+
+# Exclude generated PHPUnit coverage reports
+[[allowlists]]
+description = "Ignore generated PHPUnit coverage reports"
+paths = [
+    '''^coverage/''',
+    '''^coverage-html/''',
+    '''^coverage-report/'''
+]
+

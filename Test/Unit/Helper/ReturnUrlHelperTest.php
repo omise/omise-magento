@@ -37,12 +37,12 @@ class ReturnUrlHelperTest extends \PHPUnit\Framework\TestCase
      */
     public function createReturnsUrlAndToken()
     {
-        $expectedToken = 'cadec62c0cf4d12ff0a0a2ba77641aa8c9362eb4c9352762fc39a4d42d8658c9';
+        $expectedToken = 'unit-test-token-not-a-real-secret';
         $this->tokenMock->method('random')
             ->willReturn($expectedToken);
 
         $urlSubstring = 'omise/callback/threedsecure';
-        $expectedUrl = "http://localhost/{$urlSubstring}?token={$expectedToken}";
+        $expectedUrl = "http://localhost/{$urlSubstring}?token={$expectedToken}"; // gitleaks:allow
 
         $this->urlMock->method('getUrl')
             ->willReturn($expectedUrl);
