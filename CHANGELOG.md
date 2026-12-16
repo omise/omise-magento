@@ -1,6 +1,6 @@
 # CHANGELOG
 ## [v4.0.1 _(Dec, 16, 2026)_](https://github.com/omise/omise-magento/releases/tag/v4.0.1)
-- Update the logo for Tounch `n Go Payment Method (PR: [#561](https://github.com/omise/omise-magento/pull/566))
+- Update the logo for Tounch `n Go Payment Method (PR: [#566](https://github.com/omise/omise-magento/pull/566))
 
 ## [v4.0.0 _(Nov, 3, 2026)_](https://github.com/omise/omise-magento/releases/tag/v4.0.0)
 - Introduce the new checkout flow (PR: [#553](https://github.com/omise/omise-magento/pull/553))
