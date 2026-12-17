@@ -3,6 +3,7 @@
 namespace Omise\Payment\Test\Unit\Helper;
 
 use Omise\Payment\Helper\OmiseHelper;
+use Omise\Payment\Model\Source\CardBrandIcon;
 use Omise\Payment\Model\Config\Truemoney;
 use Omise\Payment\Model\Config\Paynow;
 use Omise\Payment\Model\Config\CcGooglePay;
@@ -35,7 +36,12 @@ class OmiseHelperTest extends \PHPUnit\Framework\TestCase
         $this->configMock = $this->createMock('Omise\Payment\Model\Config\Config');
         $this->scopeConfig = $this->createMock('Magento\Framework\App\Config\ScopeConfigInterface');
         $this->omiseCheckoutSession = $this->createMock('Omise\Payment\Model\Api\CheckoutSession');
-        $this->model = new OmiseHelper($this->configMock, $this->scopeConfig, $this->omiseCheckoutSession);
+        $this->model = new OmiseHelper(
+            $this->configMock,
+            $this->scopeConfig,
+            $this->omiseCheckoutSession,
+            new CardBrandIcon()
+        );
     }
 
     /**
@@ -330,7 +336,8 @@ class OmiseHelperTest extends \PHPUnit\Framework\TestCase
         $helper = new OmiseHelper(
             $this->configMock,
             $this->scopeConfig,
-            $this->omiseCheckoutSession
+            $this->omiseCheckoutSession,
+            new CardBrandIcon()
         );
 
         $this->assertInstanceOf(OmiseHelper::class, $helper);
@@ -524,6 +531,51 @@ class OmiseHelperTest extends \PHPUnit\Framework\TestCase
         };
 
         $this->assertSame('Magento 2 Order id 00001234', $this->model->getDescription($order));
+    }
+
+    /**
+     * @covers \Omise\Payment\Helper\OmiseHelper::normalizeCardBrands
+     * @covers \Omise\Payment\Helper\OmiseHelper::normalizeCardBrand
+     * @covers \Omise\Payment\Helper\OmiseHelper::__construct
+     * @covers \Omise\Payment\Model\Source\CardBrandIcon::toOptionArray
+     */
+    public function testNormalizeCardBrandsMatchesLabelsAndValuesAndRemovesUnsupportedDuplicates(): void
+    {
+        $this->assertSame(
+            ['visa', 'mastercard', 'amex', 'diners'],
+            $this->model->normalizeCardBrands([
+                'Visa',
+                'VISA',
+                'Master Card',
+                'American-Express',
+                'Diners Club',
+                'unsupported brand',
+                123,
+                null,
+            ])
+        );
+    }
+
+    /**
+     * @covers \Omise\Payment\Helper\OmiseHelper::convertTescoSVGCodeToHTML
+     * @covers \Omise\Payment\Helper\OmiseHelper::__construct
+     */
+    public function testConvertTescoSVGCodeToHTMLConvertsRectanglesAndIgnoresSurroundingSvgMarkup(): void
+    {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg"><title>ignore</title>'
+            . '<rect x="0" y="0" width="1" height="1" />'
+            . '<g><rect x="10" y="0" width="20" height="50" />'
+            . '<rect x="35" y="0" width="15" height="50" /></g>'
+            . '<metadata>ignore</metadata></svg>';
+
+        $html = $this->model->convertTescoSVGCodeToHTML($svg);
+
+        $this->assertStringContainsString('width:20', $html);
+        $this->assertStringContainsString('margin-left:10px', $html);
+        $this->assertStringContainsString('width:15', $html);
+        $this->assertStringContainsString('margin-left:5px', $html);
+        $this->assertStringContainsString('clear:both', $html);
+        $this->assertStringNotContainsString('metadata', $html);
     }
 
     /**
