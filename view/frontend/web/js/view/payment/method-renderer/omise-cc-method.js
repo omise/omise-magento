@@ -32,6 +32,7 @@ define(
             redirectAfterPlaceOrder: true,
             isPlaceOrderActionAllowed: ko.observable(quote.billingAddress() != null),
             orderRequestSent: false,
+            orderPlaced: false,
             cardFormElement: null,
             cardFormInitialized: false,
             cardFormWaitingForScript: false,
@@ -173,7 +174,7 @@ define(
             },
 
             reopenOmiseCardForm: function (element, reason) {
-                if (!element?.isConnected || !this.cardFormSelected || !window.OmiseCard) {
+                if (!element || !element.isConnected || !this.cardFormSelected || !window.OmiseCard) {
                     return
                 }
                 if (element.querySelector('iframe')) {
@@ -268,6 +269,10 @@ define(
 
             createOrder: function (self, payload) {
                 if (self.orderRequestSent) {
+                    if (self.orderPlaced) {
+                        self.omiseCardError($.mage.__('Your order was placed. Please check your order history before trying again.'))
+                        self.stopPerformingPlaceOrderAction()
+                    }
                     return
                 }
                 self.orderRequestSent = true;
@@ -287,6 +292,7 @@ define(
                         storage.get(serviceUrl, false)
                             .fail(failHandler)
                             .done(function (response) {
+                                self.orderPlaced = true
                                 if (response) {
                                     if (self.isThreeDSecureEnabled(response))
                                         $.mage.redirect(response.authorize_uri)
