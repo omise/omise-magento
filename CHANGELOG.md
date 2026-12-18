@@ -1,4 +1,7 @@
 # CHANGELOG
+## [v4.0.1 _(Dec, 23, 2026)_](https://github.com/omise/omise-magento/releases/tag/v4.0.1)
+- Update the logo for Tounch `n Go Payment Method (PR: [#566](https://github.com/omise/omise-magento/pull/566))
+
 ## [v4.0.0 _(Nov, 3, 2026)_](https://github.com/omise/omise-magento/releases/tag/v4.0.0)
 - Introduce the new checkout flow (PR: [#553](https://github.com/omise/omise-magento/pull/553))
 - Allow Merchant to display selected card brand icons on credit card form (PR: [#522](https://github.com/omise/omise-magento/pull/552))
